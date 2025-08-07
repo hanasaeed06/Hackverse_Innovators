@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AR Product Overlay</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.1.4/dist/mindar-image-three.prod.js"></script>
+    <style>
+      body, html {
+        margin: 0;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+      }
+      #ar-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        background: #000;
+      }
+      .loading-text {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        color: white;
+        font-size: 1.2rem;
+        z-index: 10;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="ar-container">
+      <div class="loading-text">Point at your product...</div>
+    </div>
+
+    <script type="module">
+      import {
+        MindARThree
+      } from "https://cdn.jsdelivr.net/npm/mind-ar@1.1.4/dist/mindar-image-three.prod.js";
+
+      const start = async () => {
+        const mindarThree = new MindARThree({
+          container: document.querySelector("#ar-container"),
+          imageTargetSrc: "./targets.mind", // 👈 Ensure this matches your file in public
+        });
+
+        const { renderer, scene, camera } = mindarThree;
+
+        const anchor = mindarThree.addAnchor(0);
+
+        const geometry = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+        const material = new THREE.MeshNormalMaterial({ transparent: true, opacity: 0.85 });
+        const cube = new THREE.Mesh(geometry, material);
+        anchor.group.add(cube);
+
+        await mindarThree.start();
+        renderer.setAnimationLoop(() => {
+          cube.rotation.y += 0.02;
+          cube.rotation.x += 0.01;
+          renderer.render(scene, camera);
+        });
+      };
+
+      start();
+    </script>
+  </body>
+</html>
